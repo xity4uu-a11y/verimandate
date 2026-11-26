@@ -1,0 +1,37 @@
+[package]
+name = "verimandate-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Cryptographic capability firewall, dynamic information-flow taint engine, MCP proxy, and Ed25519 Merkle flight recorder for autonomous AI agents."
+
+[[bin]]
+name = "verimandate"
+path = "src/main.rs"
+
+[dependencies]
+# Pure-Rust cryptography (zero C/OpenSSL/ring deps — compiles cleanly on Windows GNU, Linux, macOS)
+ed25519-dalek = { version = "2.1", features = ["rand_core"] }
+sha2 = "0.10"
+hex = "0.4"
+base64 = "0.22"
+rand = "0.8"
+
+# Serialization, CLI, time & error handling
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+chrono = { version = "0.4", default-features = false, features = ["std", "serde", "now"] }
+clap = { version = "4.5", default-features = false, features = ["std", "derive", "help", "usage", "error-context"] }
+thiserror = "2.0"
+
+# Async runtime & HTTP control plane (pinned GNU-clean versions without dlltool.exe)
+tokio = { version = "~1.44", features = ["rt-multi-thread", "macros", "net", "io-util", "io-std", "process", "sync", "time", "signal"] }
+mio = "~1.0"
+socket2 = "~0.5"
+axum = "0.8"
+tower-http = { version = "0.6", features = ["cors", "fs"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"

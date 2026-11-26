@@ -1,0 +1,10 @@
+target/
+dist/
+ui/node_modules/
+ui/dist/
+*.vmbox.json
+*.key
+.env
+.DS_Store
+__pycache__/
+*.pyc

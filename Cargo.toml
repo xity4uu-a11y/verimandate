@@ -1,0 +1,15 @@
+[workspace]
+members = ["crates/verimandate-core"]
+resolver = "2"
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/xity4uu-a11y/verimandate"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
