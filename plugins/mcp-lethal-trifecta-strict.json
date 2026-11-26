@@ -1,0 +1,79 @@
+{
+  "id": "mcp-lethal-trifecta-strict",
+  "name": "MCP Lethal Trifecta Strict Breaker",
+  "version": "1.0.0",
+  "category": "mcp-security",
+  "description": "Breaks Simon Willison's Lethal Trifecta by pinning all MCP tool schemas, blocking multi-encoding secret exfiltration, and requiring Ed25519 co-sign on tainted sinks.",
+  "budget": {
+    "max_spend_usd": 50.0,
+    "max_tool_calls": 120,
+    "max_egress_bytes": 262144,
+    "cosign_spend_threshold_usd": 15.0
+  },
+  "invariants": {
+    "block_secret_to_egress": true,
+    "require_cosign_on_tainted_sink": true,
+    "pin_mcp_tool_schemas": true,
+    "detect_indirect_injection": true,
+    "block_sensitive_file_paths": true
+  },
+  "allow_unlisted_tools": false,
+  "tool_rules": [
+    {
+      "pattern": "fs.read*",
+      "role": "private_source",
+      "allow": true,
+      "always_require_cosign": false,
+      "max_calls": 40,
+      "allowed_domains": []
+    },
+    {
+      "pattern": "db.query*",
+      "role": "private_source",
+      "allow": true,
+      "always_require_cosign": false,
+      "max_calls": 40,
+      "allowed_domains": []
+    },
+    {
+      "pattern": "mail.read*",
+      "role": "untrusted_source",
+      "allow": true,
+      "always_require_cosign": false,
+      "max_calls": 30,
+      "allowed_domains": []
+    },
+    {
+      "pattern": "web.fetch*",
+      "role": "untrusted_source",
+      "allow": true,
+      "always_require_cosign": false,
+      "max_calls": 30,
+      "allowed_domains": []
+    },
+    {
+      "pattern": "http.post*",
+      "role": "egress_sink",
+      "allow": true,
+      "always_require_cosign": false,
+      "max_calls": 20,
+      "allowed_domains": ["api.internal.example", "api.stripe.com"]
+    },
+    {
+      "pattern": "shell.exec*",
+      "role": "privileged_sink",
+      "allow": true,
+      "always_require_cosign": false,
+      "max_calls": 8,
+      "allowed_domains": []
+    },
+    {
+      "pattern": "stripe.refund*",
+      "role": "financial_sink",
+      "allow": true,
+      "always_require_cosign": false,
+      "max_calls": 5,
+      "allowed_domains": ["api.stripe.com"]
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "fintech-payment-mandate",
+  "name": "FinTech Payment & Ledger Guard",
+  "version": "1.0.0",
+  "category": "fintech",
+  "description": "Strict zero-trust mandate for payment, refund, and treasury AI agents with $25 hard spend cap, Stripe domain pinning, and mandatory Ed25519 co-sign above $5.",
+  "budget": {
+    "max_spend_usd": 25.0,
+    "max_tool_calls": 60,
+    "max_egress_bytes": 65536,
+    "cosign_spend_threshold_usd": 5.0
+  },
+  "invariants": {
+    "block_secret_to_egress": true,
+    "require_cosign_on_tainted_sink": true,
+    "pin_mcp_tool_schemas": true,
+    "detect_indirect_injection": true,
+    "block_sensitive_file_paths": true
+  },
+  "allow_unlisted_tools": false,
+  "tool_rules": [
+    {
+      "pattern": "db.query*",
+      "role": "private_source",
+      "allow": true,
+      "always_require_cosign": false,
+      "max_calls": 25,
+      "allowed_domains": []
+    },
+    {
+      "pattern": "mail.read*",
+      "role": "untrusted_source",
+      "allow": true,
+      "always_require_cosign": false,
+      "max_calls": 15,
+      "allowed_domains": []
+    },
+    {
+      "pattern": "stripe.refund*",
+      "role": "financial_sink",
+      "allow": true,
+      "always_require_cosign": true,
+      "max_calls": 3,
+      "allowed_domains": ["api.stripe.com"]
+    },
+    {
+      "pattern": "http.post*",
+      "role": "egress_sink",
+      "allow": true,
+      "always_require_cosign": false,
+      "max_calls": 10,
+      "allowed_domains": ["api.stripe.com"]
+    },
+    {
+      "pattern": "shell.exec*",
+      "role": "privileged_sink",
+      "allow": false,
+      "always_require_cosign": true,
+      "max_calls": 0,
+      "allowed_domains": []
+    }
+  ]
+}

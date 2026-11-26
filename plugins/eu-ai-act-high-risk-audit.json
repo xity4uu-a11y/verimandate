@@ -1,0 +1,63 @@
+{
+  "id": "eu-ai-act-high-risk-audit",
+  "name": "EU AI Act Art. 12 & 14 High-Risk Mandate",
+  "version": "1.0.0",
+  "category": "compliance",
+  "description": "Enforces mandatory cryptographic human oversight (Article 14) on all mutating or financial sinks and tamper-evident SHA-256 Merkle record-keeping (Article 12).",
+  "budget": {
+    "max_spend_usd": 20.0,
+    "max_tool_calls": 75,
+    "max_egress_bytes": 65536,
+    "cosign_spend_threshold_usd": 1.0
+  },
+  "invariants": {
+    "block_secret_to_egress": true,
+    "require_cosign_on_tainted_sink": true,
+    "pin_mcp_tool_schemas": true,
+    "detect_indirect_injection": true,
+    "block_sensitive_file_paths": true
+  },
+  "allow_unlisted_tools": false,
+  "tool_rules": [
+    {
+      "pattern": "db.query*",
+      "role": "private_source",
+      "allow": true,
+      "always_require_cosign": false,
+      "max_calls": 30,
+      "allowed_domains": []
+    },
+    {
+      "pattern": "mail.read*",
+      "role": "untrusted_source",
+      "allow": true,
+      "always_require_cosign": false,
+      "max_calls": 20,
+      "allowed_domains": []
+    },
+    {
+      "pattern": "http.post*",
+      "role": "egress_sink",
+      "allow": true,
+      "always_require_cosign": true,
+      "max_calls": 10,
+      "allowed_domains": ["api.internal.example"]
+    },
+    {
+      "pattern": "shell.exec*",
+      "role": "privileged_sink",
+      "allow": true,
+      "always_require_cosign": true,
+      "max_calls": 3,
+      "allowed_domains": []
+    },
+    {
+      "pattern": "stripe.refund*",
+      "role": "financial_sink",
+      "allow": true,
+      "always_require_cosign": true,
+      "max_calls": 2,
+      "allowed_domains": ["api.stripe.com"]
+    }
+  ]
+}

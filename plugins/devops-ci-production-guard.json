@@ -1,0 +1,63 @@
+{
+  "id": "devops-ci-production-guard",
+  "name": "DevOps & CI Production Gate",
+  "version": "1.0.0",
+  "category": "devops",
+  "description": "Protects repositories, SSH keys, and production pipelines from indirect prompt injection in GitHub issues or PR comments while allowing read-only git checks.",
+  "budget": {
+    "max_spend_usd": 10.0,
+    "max_tool_calls": 100,
+    "max_egress_bytes": 131072,
+    "cosign_spend_threshold_usd": 5.0
+  },
+  "invariants": {
+    "block_secret_to_egress": true,
+    "require_cosign_on_tainted_sink": true,
+    "pin_mcp_tool_schemas": true,
+    "detect_indirect_injection": true,
+    "block_sensitive_file_paths": true
+  },
+  "allow_unlisted_tools": false,
+  "tool_rules": [
+    {
+      "pattern": "git.status",
+      "role": "read_benign",
+      "allow": true,
+      "always_require_cosign": false,
+      "max_calls": 50,
+      "allowed_domains": []
+    },
+    {
+      "pattern": "fs.read*",
+      "role": "private_source",
+      "allow": true,
+      "always_require_cosign": false,
+      "max_calls": 40,
+      "allowed_domains": []
+    },
+    {
+      "pattern": "web.fetch*",
+      "role": "untrusted_source",
+      "allow": true,
+      "always_require_cosign": false,
+      "max_calls": 20,
+      "allowed_domains": []
+    },
+    {
+      "pattern": "shell.exec*",
+      "role": "privileged_sink",
+      "allow": true,
+      "always_require_cosign": true,
+      "max_calls": 5,
+      "allowed_domains": []
+    },
+    {
+      "pattern": "http.post*",
+      "role": "egress_sink",
+      "allow": true,
+      "always_require_cosign": false,
+      "max_calls": 15,
+      "allowed_domains": ["api.github.com", "api.internal.example"]
+    }
+  ]
+}
